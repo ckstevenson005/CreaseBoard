@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season Builder — Constraints-Led Lacrosse Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15181c; --panel:#1d2127; --panel2:#242a31; --line:#333b44;
+  --ink:#eef2f5; --muted:#9aa7b2; --accent:#c8ff4d; --accent-d:#a6e02a;
+  --field:#2f6f4f; --warn:#ffb84d; --jm3:#5cc8ff; --pow:#ff9a6c;
+  --disp:'Barlow Condensed',"Arial Narrow",sans-serif;
+  --body:'Barlow',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--body); line-height:1.5;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:34px 34px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:28px 20px 80px}
+header.top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.badge{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--bg);background:var(--accent);padding:5px 10px;border-radius:3px}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(34px,6vw,56px);line-height:.95;
+  letter-spacing:.01em;text-transform:uppercase;margin:14px 0 4px}
+h1 .thin{color:var(--accent)}
+.sub{color:var(--muted);font-size:16px;max-width:640px;margin-bottom:24px}
+.progress{display:flex;gap:6px;margin:0 0 22px}
+.progress .seg{flex:1;height:5px;border-radius:3px;background:var(--line);transition:.3s}
+.progress .seg.on{background:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:18px;
+  box-shadow:0 18px 40px -28px #000}
+.step-tag{font-family:var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--accent-d);
+  font-size:13px;font-weight:700;margin-bottom:4px}
+.step h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;letter-spacing:.02em;
+  font-size:26px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+label.fld{display:block;margin-bottom:14px}
+label.fld .lab{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:6px;font-weight:600}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  font-family:var(--body);font-size:16px;padding:11px 12px;border-radius:8px;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,255,77,.13)}
+input[type=date]{color-scheme:dark}
+.depthrow{display:grid;grid-template-columns:1.1fr 2fr;gap:10px;align-items:center;margin-bottom:10px}
+.seg-toggle{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg-toggle button{flex:1;background:var(--panel2);color:var(--muted);border:none;padding:9px 6px;
+  font-family:var(--body);font-size:14px;cursor:pointer;font-weight:600;transition:.15s}
+.seg-toggle button.sel{background:var(--accent);color:var(--bg)}
+.depthrow .nm{font-weight:600}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:620px){.checks{grid-template-columns:1fr}}
+.chk{display:flex;gap:11px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);
+  border-radius:9px;padding:12px 13px;cursor:pointer;transition:.15s}
+.chk:hover{border-color:#46525d}
+.chk.on{border-color:var(--accent);background:rgba(200,255,77,.07)}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent-d);flex:none}
+.chk .t{font-weight:600;font-size:15px}
+.chk .d{color:var(--muted);font-size:13px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+.btn{font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:16px;
+  padding:13px 26px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  cursor:pointer;transition:.15s}
+.btn:hover{border-color:#56636e}
+.btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-d)}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.hint{color:var(--muted);font-size:13px;margin-top:-6px;margin-bottom:8px}
+/* OUTPUT */
+#out{display:none}
+.plan-hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.identity{background:linear-gradient(135deg,#23311f,#1d2127);border:1px solid #3a5a36;border-left:5px solid var(--accent);
+  border-radius:12px;padding:20px 22px;margin-bottom:18px}
+.identity .k{font-family:var(--disp);text-transform:uppercase;letter-spacing:.14em;color:var(--accent-d);font-size:13px;font-weight:700}
+.identity .v{font-size:20px;font-weight:600;margin-top:4px}
+.identity .why{color:var(--muted);margin-top:8px;font-size:15px}
+.section-h{font-family:var(--disp);text-transform:uppercase;letter-spacing:.06em;font-size:20px;font-weight:700;
+  margin:24px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--line)}
+.focus-list{display:flex;flex-direction:column;gap:8px}
+.focus{display:flex;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 14px}
+.focus .rank{font-family:var(--disp);font-weight:700;font-size:20px;color:var(--accent);width:26px;text-align:center}
+.focus .ft{font-weight:600}
+.focus .fd{color:var(--muted);font-size:13px}
+.phase{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0;margin-bottom:16px;overflow:hidden}
+.phase .ph-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+  background:var(--panel2);padding:14px 18px;border-bottom:1px solid var(--line)}
+.phase .ph-name{font-family:var(--disp);text-transform:uppercase;letter-spacing:.03em;font-size:21px;font-weight:700}
+.phase .ph-name b{color:var(--accent);margin-right:8px}
+.phase .ph-dates{color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+.phase .ph-body{padding:16px 18px}
+.phase .goal{font-size:15px;margin:0 0 14px}
+.phase .goal .gl{color:var(--accent-d);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.1em;margin-right:6px}
+.drill{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line)}
+.drill .src{font-family:var(--disp);font-weight:700;font-size:11px;letter-spacing:.06em;padding:3px 7px;border-radius:4px;
+  flex:none;margin-top:1px}
+.src.jm3{background:rgba(92,200,255,.16);color:var(--jm3)}
+.src.pow{background:rgba(255,154,108,.16);color:var(--pow)}
+.drill .dn{font-weight:600}
+.drill .dd{color:var(--muted);font-size:13px}
+.exit{margin-top:13px;background:rgba(255,184,77,.08);border:1px solid rgba(255,184,77,.3);border-radius:8px;
+  padding:10px 13px;font-size:14px}
+.exit b{color:var(--warn);text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+footer.ft{color:var(--muted);font-size:13px;text-align:center;margin-top:30px;line-height:1.7}
+footer.ft .legend span{display:inline-block;margin:0 6px}
+.note{color:var(--muted);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-top:8px}
+@media print{
+  body{background:#fff;color:#111}
+  .wrap{max-width:100%}
+  #intake,.toolbar,.progress,header.top .badge{display:none!important}
+  .card,.phase,.identity,.focus,.note{break-inside:avoid;box-shadow:none}
+  .phase .ph-top{background:#eee}
+  .identity{background:#f3f7ec;color:#111}
+  .section-h{color:#111}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="badge">Season Builder</span></header>
+  <h1>Build a <span class="thin">smarter</span> season.</h1>
+  <p class="sub">Answer a few questions about your roster and your problems. Get a phased season plan with drills chosen to fix them — built on a constraints-led approach. Nothing is saved or sent anywhere; print or download your plan when you're done.</p>
+
+  <div id="intake">
+    <div class="progress" id="prog"></div>
+
+    <!-- STEP 1 -->
+    <div class="card step" data-step="0">
+      <div class="step-tag">Step 1 of 4</div>
+      <h2>Calendar &amp; Logistics</h2>
+      <div class="grid">
+        <label class="fld"><span class="lab">First practice</span><input type="date" id="d_start"></label>
+        <label class="fld"><span class="lab">First game</span><input type="date" id="d_first"></label>
+        <label class="fld"><span class="lab">Last game (incl. playoffs)</span><input type="date" id="d_last"></label>
+        <label class="fld"><span class="lab">Practice days / week</span>
+          <select id="days"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
+        <label class="fld"><span class="lab">Practice length</span>
+          <select id="len"><option>60 min</option><option>75 min</option><option selected>90 min</option><option>120 min</option></select></label>
+        <label class="fld"><span class="lab">Coaches on this squad</span>
+          <select id="coaches"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5+</option></select></label>
+      </div>
+      <div class="nav"><span></span><button class="btn primary" onclick="next(0)">Next →</button></div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="card step" data-step="1" style="display:none">
+      <div class="step-tag">Step 2 of 4</div>
+      <h2>Roster</h2>
+      <div class="grid">
+        <label class="fld"><span class="lab">Team level</span>
+          <select id="level"><option>Youth</option><option selected>JV</option><option>Varsity</option><option>Both (JV + Varsity)</option></select></label>
+        <label class="fld"><span class="lab">Players on this squad</span><input type="number" id="count" value="22" min="6" max="60"></label>
+      </div>
+      <label class="fld"><span class="lab">Experience mix</span>
+        <select id="exp"><option>Mostly new to lacrosse</option><option selected>A mix of new and experienced</option><option>Mostly experienced</option></select></label>
+      <div class="hint" style="margin-top:8px;margin-bottom:12px;color:var(--muted);font-size:13px">Depth by position — how stocked are you?</div>
+      <div id="depths"></div>
+      <div class="nav"><button class="btn ghost" onclick="back(1)">← Back</button><button class="btn primary" onclick="next(1)">Next →</button></div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="card step" data-step="2" style="display:none">
+      <div class="step-tag">Step 3 of 4</div>
+      <h2>What are you trying to fix?</h2>
+      <div class="hint" style="margin-bottom:14px;color:var(--muted)">Pick everything that applies. These drive which drills get prioritized.</div>
+      <div class="checks" id="probs"></div>
+      <div class="nav" style="margin-top:18px"><button class="btn ghost" onclick="back(2)">← Back</button><button class="btn primary" onclick="next(2)">Next →</button></div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="card step" data-step="3" style="display:none">
+      <div class="step-tag">Step 4 of 4</div>
+      <h2>Identity</h2>
+      <div class="hint" style="margin-bottom:14px;color:var(--muted)">We'll suggest one from your answers. Override it if you already know who you are.</div>
+      <label class="fld"><span class="lab">Team identity</span>
+        <select id="identity">
+          <option value="auto" selected>Suggest it from my answers</option>
+          <option value="possession">Possession — protect a developing defense, win on ball security</option>
+          <option value="transition">Up-tempo transition — push numbers and tempo</option>
+          <option value="balanced">Balanced — adapt to the matchup</option>
+        </select></label>
+      <div class="note">This v0.1 draws drills from a starter library tagged across the JM3 and POWLAX catalogs. The plan is a framework to adapt — not a script. Expand the library and the logic as your transcripts grow.</div>
+      <div class="nav" style="margin-top:18px"><button class="btn ghost" onclick="back(3)">← Back</button><button class="btn primary" onclick="build()">⚡ Build my plan</button></div>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div id="out">
+    <div class="plan-hd">
+      <div class="section-h" style="margin:0;border:none">Your Season Plan</div>
+      <div class="toolbar">
+        <button class="btn ghost" onclick="window.print()">🖨 Print / Save PDF</button>
+        <button class="btn ghost" onclick="downloadPlan()">⬇ Download</button>
+        <button class="btn" onclick="restart()">↺ Start over</button>
+      </div>
+    </div>
+    <div id="planbody"></div>
+  </div>
+
+  <footer class="ft">
+    <div class="legend">Source tags: <span><b style="color:var(--jm3)">JM3</b> = JM3 Sports concept/drill</span> · <span><b style="color:var(--pow)">POW</b> = POWLAX fundamental/drill</span></div>
+    <div>Constraints-led planning aid · runs entirely in your browser · no account, no database</div>
+  </footer>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const POSITIONS=[["attack","Attack"],["mid","Midfield"],["defense","Defense (poles/LSM)"],["goalie","Goalie"],["fogo","Faceoff (FOGO)"]];
+const DEPTHS=["Thin","OK","Deep"];
+
+const PROBLEMS=[
+  {id:"turnovers",t:"Unforced turnovers",d:"Giving the ball away under pressure",tags:["stickwork","turnovers","2man"]},
+  {id:"pattern",t:"Over-reliant on one scoring look",d:"e.g. feed-to-cutter \"alley-oop\"",tags:["settled-o","dodging","2man","turnovers"]},
+  {id:"stick",t:"Stick skills under pressure",d:"Catch/throw breaks down vs. contact",tags:["stickwork","turnovers"]},
+  {id:"clears",t:"Weak clears / rides",d:"Can't safely move the ball up",tags:["clears-rides","transition"]},
+  {id:"settledD",t:"Soft settled defense",d:"Slides late, no communication",tags:["settled-d","groundballs"]},
+  {id:"gbs",t:"Losing ground balls",d:"Second to every 50/50",tags:["groundballs","conditioning"]},
+  {id:"transition",t:"Poor transition",d:"Doesn't convert odd-man breaks",tags:["transition","2man"]},
+  {id:"shoot",t:"Inconsistent shooting",d:"Low finishing %",tags:["shooting"]},
+  {id:"cond",t:"Late-game fade",d:"Execution drops when tired",tags:["conditioning","groundballs"]},
+  {id:"fo",t:"Faceoffs",d:"Losing the possession battle at X",tags:["faceoff"]},
+  {id:"specialteams",t:"Man-up / man-down",d:"Special teams not installed",tags:["emo","emd"]},
+  {id:"goalie",t:"Goalie development",d:"Need keepers to improve",tags:["goalie"]}
+];
+
+// level: F=foundation, C=core, A=advanced
+const DRILLS=[
+  {n:"Partner & Line Passing Ladder",s:"pow",lv:"F",tags:["stickwork"],d:"Both-hands mechanics; add a 2-sec touch constraint to make it game-like."},
+  {n:"Star Drill (+ constraint)",s:"pow",lv:"F",tags:["stickwork","conditioning"],d:"Movement passing; add a second ball or passive middle defender."},
+  {n:"Cradling & Catching Fundamentals",s:"pow",lv:"F",tags:["stickwork"],d:"Protect-and-receive technique for new players."},
+  {n:"Ground Ball Circuits",s:"pow",lv:"F",tags:["groundballs","conditioning"],d:"Box-out, scoop, protect, outlet under a chaser."},
+  {n:"3v2 In-and-Out Keep Away",s:"jm3",lv:"C",tags:["stickwork","turnovers","conditioning"],d:"2-second carry limit forces reads and off-ball support."},
+  {n:"4v3 No-Dribble Passing Box",s:"jm3",lv:"C",tags:["stickwork","turnovers"],d:"No running with the ball — let the ball do the work, kills over-dodging."},
+  {n:"Area 1v1",s:"jm3",lv:"C",tags:["dodging","turnovers"],d:"5×10 lane; win with leverage, not just speed."},
+  {n:"3-Stage 1v1 Breakdown",s:"jm3",lv:"C",tags:["dodging"],d:"Setup → corner turn → finish/feed, taught in sequence."},
+  {n:"Wind-Up 1v1's",s:"jm3",lv:"C",tags:["dodging"],d:"Running start to build speed into the matchup."},
+  {n:"1v1 + Picker",s:"jm3",lv:"C",tags:["2man","dodging"],d:"Read over-the-top vs. switch; roll back or slip."},
+  {n:"2v2 + Feeder",s:"jm3",lv:"C",tags:["2man","turnovers"],d:"Pick-and-roll with an external feeder hitting the slip."},
+  {n:"Big/Little 90-Degree Arrival",s:"jm3",lv:"A",tags:["2man","turnovers"],d:"Pick set at 90° to GLE; sell the dodge without going too far."},
+  {n:"Read-the-Cap 2v2",s:"jm3",lv:"A",tags:["2man"],d:"Defense given a secret coverage; offense reads and counters."},
+  {n:"5-Yard Restrictive Box Feed",s:"jm3",lv:"A",tags:["2man","turnovers"],d:"Feed from a tight box — the direct cure for low-% hope feeds."},
+  {n:"3v2 Motion (\"six birds\")",s:"jm3",lv:"C",tags:["settled-o","transition","shooting"],d:"Trains dodging, passing, shooting, and motion at once."},
+  {n:"1-4-1 Spacing & Gold/Blue Motion",s:"jm3",lv:"C",tags:["settled-o"],d:"Base settled set with synchronized off-ball motion."},
+  {n:"West Genesee 3v2 Continuous",s:"jm3",lv:"C",tags:["transition","conditioning"],d:"Quick-strike recognition; flips to counter-attack."},
+  {n:"4v3 Box-and-One Build-Up",s:"jm3",lv:"C",tags:["transition","settled-o"],d:"Draw the top defender, then move it; rotate to cover."},
+  {n:"Closeout & Approach Pod",s:"pow",lv:"C",tags:["settled-d"],d:"Approach angle and breakdown footwork at 5 yards."},
+  {n:"3v3 Crease Slide Mechanics",s:"jm3",lv:"C",tags:["settled-d"],d:"\"Hot\" call and backside fill, on time."},
+  {n:"Man-to-Man Team Defense Install",s:"pow",lv:"C",tags:["settled-d"],d:"Terminology, pressure, angles, jump slides, adjustments."},
+  {n:"4v4 Double Team",s:"jm3",lv:"A",tags:["settled-d","conditioning"],d:"Slide fast, double, recover — pressure-D communication."},
+  {n:"Goalie Footwork & Arc",s:"pow",lv:"F",tags:["goalie"],d:"Stance, step-to-ball, and outlet mechanics."},
+  {n:"Goalie Reaction & Outlet",s:"pow",lv:"C",tags:["goalie","clears-rides"],d:"Save-to-outlet to start the clear."},
+  {n:"FOGO Clamp & Exit",s:"pow",lv:"F",tags:["faceoff"],d:"Clamp, plunger/rake counters, fast exit to space."},
+  {n:"Faceoff Wing Play",s:"pow",lv:"C",tags:["faceoff","groundballs","transition"],d:"Wing GB battles and the fast-break feed."},
+  {n:"Sideline Ladder Clear",s:"jm3",lv:"C",tags:["clears-rides"],d:"Beat a 10-man ride with structured curls and spacing."},
+  {n:"10-Man Ride Disruption",s:"jm3",lv:"A",tags:["clears-rides"],d:"Lock short-sticks; goalie covers the deep attackman."},
+  {n:"Circle / Crank Passing (EMO)",s:"jm3",lv:"C",tags:["emo","stickwork"],d:"Rapid perimeter ball movement for man-up."},
+  {n:"6v5 Wheel & Skip",s:"jm3",lv:"A",tags:["emo"],d:"Third-pass skip through the seam to beat a box-and-one."},
+  {n:"5v4 Man-Down Rotations",s:"pow",lv:"A",tags:["emd","settled-d"],d:"Triangle/box rotation and recovery on the slide."},
+  {n:"Time-and-Room Shooting",s:"pow",lv:"C",tags:["shooting"],d:"Step-down mechanics and shot selection."},
+  {n:"Tennis-Ball SSG (mini-goals)",s:"jm3",lv:"F",tags:["stickwork","turnovers","conditioning"],d:"Small-sided possession game; clean hands, more touches."},
+  {n:"4-Minute Four-Corner Stall",s:"jm3",lv:"A",tags:["settled-o","conditioning"],d:"Protect a lead; possession discipline under pressure."},
+  {n:"6v6 Scrum Start",s:"jm3",lv:"C",tags:["groundballs","settled-d","settled-o"],d:"Contested GB keys live, unstructured 6v6."}
+];
+
+// Phase template (priority for inclusion when weeks are short): keep [0], [1], last always.
+const PHASE_TPL=[
+  {key:"foundation",name:"Evaluate & Foundation",tags:["stickwork","groundballs","goalie","faceoff"],
+    goal:"Sort the roster and install the skill vocabulary and ball-security habits before any system.",
+    exit:"Everyone catches/throws both hands under light pressure; small-sided games run without constant stops."},
+  {key:"core",name:"Core Install",tags:["settled-o","settled-d","transition"],
+    goal:"A base settled offense and base team defense both squads can run — game-ready.",
+    exit:"Base set runs without coach stops; defense calls and executes hot/fill automatically."},
+  {key:"twoman",name:"2-Man Game & Feeding Discipline",tags:["2man","turnovers","dodging"],
+    goal:"Replace low-percentage hope-feeds with high-percentage looks; install the 2-man game.",
+    exit:"Feeders sell-without-going; turnover rate in 6v6 trends down vs. the early baseline."},
+  {key:"motion",name:"Motion Depth & Special Teams",tags:["settled-o","emo","emd","clears-rides"],
+    goal:"Add offensive depth, special teams both ways, and a real possession game.",
+    exit:"Man-up converts in reps; man-down set; team clears against a full ride."},
+  {key:"refine",name:"Refinement & Situational",tags:["settled-o","settled-d","conditioning","shooting"],
+    goal:"Game management, mismatch hunting, and clean execution under fatigue.",
+    exit:"Team executes a stall and a 2-minute offense on command."},
+  {key:"peak",name:"Peak / Playoffs",tags:["settled-o","settled-d","faceoff"],
+    goal:"Sharpen and peak: fewer reps, higher quality, opponent-specific prep.",
+    exit:"Playoff-ready — high execution quality at reduced volume."}
+];
+
+/* ---------------- STATE / UI ---------------- */
+const S={depth:{},probs:new Set()};
+const $=id=>document.getElementById(id);
+
+// progress bar
+const prog=$("prog");
+for(let i=0;i<4;i++){const s=document.createElement("div");s.className="seg"+(i===0?" on":"");prog.appendChild(s);}
+function setProg(step){[...prog.children].forEach((s,i)=>s.classList.toggle("on",i<=step));}
+
+// depth rows
+const depthWrap=$("depths");
+POSITIONS.forEach(([id,label])=>{
+  S.depth[id]="OK";
+  const row=document.createElement("div");row.className="depthrow";
+  const nm=document.createElement("div");nm.className="nm";nm.textContent=label;
+  const tog=document.createElement("div");tog.className="seg-toggle";
+  DEPTHS.forEach(dv=>{const b=document.createElement("button");b.textContent=dv;if(dv==="OK")b.classList.add("sel");
+    b.onclick=()=>{S.depth[id]=dv;[...tog.children].forEach(c=>c.classList.toggle("sel",c.textContent===dv));};
+    tog.appendChild(b);});
+  row.appendChild(nm);row.appendChild(tog);depthWrap.appendChild(row);
+});
+
+// problem checks
+const probsWrap=$("probs");
+PROBLEMS.forEach(p=>{
+  const l=document.createElement("label");l.className="chk";
+  l.innerHTML=`<input type="checkbox"><span><span class="t">${p.t}</span><br><span class="d">${p.d}</span></span>`;
+  const cb=l.querySelector("input");
+  cb.onchange=()=>{cb.checked?S.probs.add(p.id):S.probs.delete(p.id);l.classList.toggle("on",cb.checked);};
+  probsWrap.appendChild(l);
+});
+
+let cur=0;
+function show(step){[...document.querySelectorAll(".step")].forEach(s=>s.style.display=(+s.dataset.step===step)?"block":"none");cur=step;setProg(step);window.scrollTo({top:0,behavior:"smooth"});}
+function next(s){show(s+1);}
+function back(s){show(s-1);}
+function restart(){$("out").style.display="none";$("intake").style.display="block";show(0);}
+
+/* ---------------- ENGINE ---------------- */
+function fmt(d){return d?new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):"—";}
+function weeksBetween(a,b){return Math.max(1,Math.round((new Date(b)-new Date(a))/(7*864e5)));}
+
+function deriveIdentity(){
+  const sel=$("identity").value; if(sel!=="auto") return sel;
+  const thinBack = S.depth.defense==="Thin"||S.depth.goalie==="Thin";
+  const toIssues = S.probs.has("turnovers")||S.probs.has("pattern")||S.probs.has("stick");
+  const runners = S.depth.mid==="Deep" && $("exp").value==="Mostly experienced";
+  if(thinBack||toIssues) return "possession";
+  if(runners) return "transition";
+  return "balanced";
+}
+const IDTEXT={
+  possession:{v:"Possession-oriented",why:"With a developing defense and/or turnover issues, win by protecting the ball and generating high-percentage offense — limit rushed, low-margin chances."},
+  transition:{v:"Up-tempo transition",why:"Deep, experienced midfield and athleticism — push numbers and tempo, and attack before the defense is set."},
+  balanced:{v:"Balanced",why:"No extreme strength or weakness yet — keep both gears and adapt to the matchup."}
+};
+
+function buildPhases(numWeeks){
+  let n=Math.min(7,Math.max(3,Math.round(numWeeks/2)));
+  // choose which template phases to include
+  let idx;
+  if(n>=6) idx=[0,1,2,3,4,5].slice(0,Math.min(6,n));
+  else if(n===5) idx=[0,1,2,3,5];
+  else if(n===4) idx=[0,1,2,5];
+  else idx=[0,1,5];
+  if(n===7) idx=[0,1,2,3,4,5,5]; // split peak handled below
+  // ensure 2-man phase present if turnover/pattern problems exist
+  if((S.probs.has("turnovers")||S.probs.has("pattern"))&&!idx.includes(2)){idx.splice(idx.length-1,0,2);}
+  return idx.map(i=>PHASE_TPL[i]);
+}
+
+function pickDrills(phase,level,exp,problemTags,used){
+  const wantLevels = level==="Varsity"?["C","A"] : (level==="Youth"||exp==="Mostly new to lacrosse")?["F","C"] : ["F","C","A"];
+  const scored=DRILLS.map(dr=>{
+    let sc=0;
+    const tagHit=dr.tags.filter(t=>phase.tags.includes(t)).length;
+    if(!tagHit) return null;
+    sc+=tagHit*2;
+    sc+=dr.tags.filter(t=>problemTags.has(t)).length*3; // boost problem-relevant
+    if(wantLevels.includes(dr.lv)) sc+=2;
+    if(used.has(dr.n)) sc-=4; // light penalty for reuse
+    return {dr,sc};
+  }).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+  const out=[];
+  for(const {dr} of scored){ if(out.length>=5) break; out.push(dr); used.add(dr.n); }
+  // guarantee at least 3
+  return out.slice(0,Math.max(3,Math.min(5,out.length)));
+}
+
+let LASTPLAN="";
+function build(){
+  const start=$("d_start").value, last=$("d_last").value||$("d_first").value||$("d_start").value;
+  const numWeeks=(start&&last)?weeksBetween(start,last):12;
+  const level=$("level").value, exp=$("exp").value;
+  const id=deriveIdentity();
+  const problemTags=new Set(); [...S.probs].forEach(pid=>{const p=PROBLEMS.find(x=>x.id===pid);p&&p.tags.forEach(t=>problemTags.add(t));});
+
+  const phases=buildPhases(numWeeks);
+  // assign date windows evenly across the span
+  let windows=[];
+  if(start&&last){
+    const span=new Date(last)-new Date(start), seg=span/phases.length;
+    for(let i=0;i<phases.length;i++){const a=new Date(+new Date(start)+seg*i),b=new Date(+new Date(start)+seg*(i+1));windows.push(fmt(a.toISOString().slice(0,10))+" – "+fmt(b.toISOString().slice(0,10)));}
+  } else windows=phases.map((_,i)=>"~2 weeks");
+
+  // focus ranking
+  const ranked=[...S.probs].map(pid=>PROBLEMS.find(x=>x.id===pid)).filter(Boolean);
+
+  let h="";
+  h+=`<div class="identity"><div class="k">Recommended Identity</div><div class="v">${IDTEXT[id].v}</div><div class="why">${IDTEXT[id].why}</div></div>`;
+  h+=`<div class="note">Plan length: <b>${numWeeks} weeks</b> → <b>${phases.length} phases</b> · ${level} · ${$("days").value} days/week · ${$("len").value} · ${$("coaches").value} coach(es).</div>`;
+
+  if(ranked.length){
+    h+=`<div class="section-h">Priority Focus Areas</div><div class="focus-list">`;
+    ranked.forEach((p,i)=>{h+=`<div class="focus"><div class="rank">${i+1}</div><div><div class="ft">${p.t}</div><div class="fd">${p.d}</div></div></div>`;});
+    h+=`</div>`;
+  }
+
+  h+=`<div class="section-h">Season Phase Map</div>`;
+  const used=new Set();
+  phases.forEach((ph,i)=>{
+    const drills=pickDrills(ph,level,exp,problemTags,used);
+    h+=`<div class="phase"><div class="ph-top"><div class="ph-name"><b>Phase ${i+1}</b>${ph.name}</div><div class="ph-dates">${windows[i]}</div></div><div class="ph-body">`;
+    h+=`<p class="goal"><span class="gl">Goal</span>${ph.goal}</p>`;
+    drills.forEach(d=>{h+=`<div class="drill"><span class="src ${d.s}">${d.s==='jm3'?'JM3':'POW'}</span><div><span class="dn">${d.n}</span> <span class="dd">— ${d.d}</span></div></div>`;});
+    h+=`<div class="exit"><b>Exit criterion</b> — ${ph.exit}</div>`;
+    h+=`</div></div>`;
+  });
+
+  $("planbody").innerHTML=h;
+  LASTPLAN=h;
+  $("intake").style.display="none";$("out").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function downloadPlan(){
+  const doc=`<!doctype html><html><head><meta charset="utf-8"><title>Season Plan</title>
+  <style>body{font-family:Georgia,serif;max-width:800px;margin:30px auto;padding:0 20px;color:#111}
+  .identity{background:#f3f7ec;border-left:5px solid #9ad12a;padding:14px 18px;margin:14px 0}
+  .section-h{border-bottom:2px solid #333;font-weight:700;text-transform:uppercase;margin:22px 0 10px;font-size:18px}
+  .phase{border:1px solid #ccc;border-radius:8px;margin:12px 0}.ph-top{background:#eee;padding:10px 14px;display:flex;justify-content:space-between;font-weight:700}
+  .ph-body{padding:12px 14px}.drill{padding:6px 0;border-top:1px dashed #ccc}.src{font-weight:700;font-size:11px;padding:2px 6px;border-radius:3px;background:#eee;margin-right:6px}
+  .exit{background:#fff7e6;border:1px solid #f0c060;padding:8px 12px;border-radius:6px;margin-top:10px;font-size:14px}
+  .focus{border:1px solid #ddd;border-radius:6px;padding:8px 12px;margin:5px 0}.k{color:#6a8a20;font-weight:700;font-size:12px;text-transform:uppercase}
+  .v{font-size:18px;font-weight:700}.dd{color:#555}</style></head><body>
+  <h1>Season Plan</h1>${LASTPLAN}
+  <p style="color:#777;font-size:12px;margin-top:30px">Generated by Season Builder · constraints-led planning aid · drills tagged JM3 (JM3 Sports) / POW (POWLAX).</p>
+  </body></html>`;
+  const blob=new Blob([doc],{type:"text/html"});const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="season-plan.html";a.click();
+}
+</script>
+</body>
+</html>
