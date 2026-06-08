@@ -105,6 +105,7 @@ input[type=date]{color-scheme:dark}
 .drill .src{font-family:var(--disp);font-weight:700;font-size:11px;letter-spacing:.06em;padding:3px 7px;border-radius:4px;
   flex:none;margin-top:1px}
 .src.jm3{background:rgba(92,200,255,.16);color:var(--jm3)}
+.src.own{background:rgba(200,255,77,.16);color:var(--accent-d)}
 .src.pow{background:rgba(255,154,108,.16);color:var(--pow)}
 .drill .dn{font-weight:600}
 .drill .dd{color:var(--muted);font-size:13px}
@@ -189,7 +190,7 @@ footer.ft .legend span{display:inline-block;margin:0 6px}
           <option value="transition">Up-tempo transition — push numbers and tempo</option>
           <option value="balanced">Balanced — adapt to the matchup</option>
         </select></label>
-      <div class="note">This v0.1 draws drills from a starter library tagged across the JM3 and POWLAX catalogs. The plan is a framework to adapt — not a script. Expand the library and the logic as your transcripts grow.</div>
+      <div class="note">v0.2 — expanded drill library (now including team defense, the 2-man game, man-up/man-down, faceoff/goalie, and our own drills) plus Drill Enhancement Levers. Tagged across the JM3 and POWLAX catalogs. The plan is a framework to adapt, not a script.</div>
       <div class="nav" style="margin-top:18px"><button class="btn ghost" onclick="back(3)">← Back</button><button class="btn primary" onclick="build()">⚡ Build my plan</button></div>
     </div>
   </div>
@@ -208,7 +209,7 @@ footer.ft .legend span{display:inline-block;margin:0 6px}
   </div>
 
   <footer class="ft">
-    <div class="legend">Source tags: <span><b style="color:var(--jm3)">JM3</b> = JM3 Sports concept/drill</span> · <span><b style="color:var(--pow)">POW</b> = POWLAX fundamental/drill</span></div>
+    <div class="legend">Source tags: <span><b style="color:var(--jm3)">JM3</b> = JM3 Sports concept/drill</span> · <span><b style="color:var(--pow)">POW</b> = POWLAX fundamental/drill</span> · <span><b style="color:var(--accent-d)">OURS</b> = our own drill</span></div>
     <div>Constraints-led planning aid · runs entirely in your browser · no account, no database</div>
   </footer>
 </div>
@@ -269,7 +270,39 @@ const DRILLS=[
   {n:"Time-and-Room Shooting",s:"pow",lv:"C",tags:["shooting"],d:"Step-down mechanics and shot selection."},
   {n:"Tennis-Ball SSG (mini-goals)",s:"jm3",lv:"F",tags:["stickwork","turnovers","conditioning"],d:"Small-sided possession game; clean hands, more touches."},
   {n:"4-Minute Four-Corner Stall",s:"jm3",lv:"A",tags:["settled-o","conditioning"],d:"Protect a lead; possession discipline under pressure."},
-  {n:"6v6 Scrum Start",s:"jm3",lv:"C",tags:["groundballs","settled-d","settled-o"],d:"Contested GB keys live, unstructured 6v6."}
+  {n:"6v6 Scrum Start",s:"jm3",lv:"C",tags:["groundballs","settled-d","settled-o"],d:"Contested GB keys live, unstructured 6v6."},
+  {n:"On-Ball Approach (ABCD)",s:"pow",lv:"F",tags:["settled-d"],d:"Approach under control, break down, choppy feet, drive the dodger to a side."},
+  {n:"The Three Approach Angles",s:"pow",lv:"C",tags:["settled-d"],d:"Topside, straight-up, and underneath approaches to dictate where the dodge goes."},
+  {n:"Defensive Footwork Sequences",s:"pow",lv:"F",tags:["settled-d","conditioning"],d:"Approach \u2192 breakdown \u2192 shuffle/backpedal \u2192 hip-flip recovery."},
+  {n:"2 Ball Reaction Drill",s:"pow",lv:"F",tags:["settled-d","conditioning"],d:"Defensive footwork with a two-ball reaction cue \u2014 adds a cognitive load."},
+  {n:"Run the Rails / Close the Gate",s:"pow",lv:"C",tags:["settled-d"],d:"Crease defense positioning and sealing the inside lane."},
+  {n:"Off-Ball V-to-C Positioning",s:"pow",lv:"C",tags:["settled-d"],d:"Big eye/little eye; stick in the passing lane; adjust as the ball moves."},
+  {n:"2v2 Double Team (out top / behind)",s:"jm3",lv:"C",tags:["settled-d"],d:"Bookend the double, call the pick early, recover on the break."},
+  {n:"Brush Pick",s:"jm3",lv:"C",tags:["2man","dodging"],d:"90-degree brush pick; read fight-through vs. under and counter."},
+  {n:"Swing Pick",s:"jm3",lv:"A",tags:["2man"],d:"Beats late-switching defenses; the common failure is timing."},
+  {n:"Fly By (Slip Pick)",s:"jm3",lv:"A",tags:["2man","turnovers"],d:"Slip before contact vs. a switch; hit the picker in the seam."},
+  {n:"3-Man Midfield: Regular & Blue Devil",s:"jm3",lv:"C",tags:["settled-o","transition"],d:"Dodge-follow-float and dodge-drop-crease-follow rotations up top."},
+  {n:"Gold / Blue Attack Motion",s:"jm3",lv:"C",tags:["settled-o"],d:"Adjacent attacker clears through (Gold) or fades and cuts the middle (Blue) off a midfield dodge."},
+  {n:"3v3 Behind: Seal & Fish Hook",s:"jm3",lv:"A",tags:["settled-o","2man"],d:"Behind-the-cage seal, goal-line seal, fake-pick + fish hook."},
+  {n:"Throwback Passing (Pull / Reverse Pull)",s:"jm3",lv:"C",tags:["stickwork","settled-o"],d:"Reverse the field to catch a defense shifting the wrong way."},
+  {n:"Five Dodge Families",s:"jm3",lv:"C",tags:["dodging"],d:"V-cut/split, slide, natural-side, wrong-side, and from-behind dodges."},
+  {n:"Four Corners Diagonal Finishing",s:"jm3",lv:"C",tags:["shooting"],d:"Diagonal feeds into step-down finishes from the four corners."},
+  {n:"Man-Up Rotation Systems (2/3/4/5-man)",s:"jm3",lv:"A",tags:["emo"],d:"Shallow cut, 3-man, Syracuse 4-man, and 5-man soft-spot rotations."},
+  {n:"Man-Down 4 & 5-Man Rotations",s:"pow",lv:"A",tags:["emd","settled-d"],d:"Triangle/box rotation, recovery, and reading the offense's rotation."},
+  {n:"Faceoff Clamp & Exit",s:"pow",lv:"F",tags:["faceoff"],d:"Clamp, counters, and a fast exit to space; wing ground-ball battle."},
+  {n:"Goalie Footwork, Arc & Outlet",s:"pow",lv:"F",tags:["goalie","clears-rides"],d:"Stance, step-to-ball, and the save-to-outlet that starts the clear."},
+  {n:"Switching-Partners Infinity Passing",s:"own",lv:"F",tags:["stickwork","conditioning"],d:"Partner passing where two players swap positions each pass on an infinity path \u2014 active warm-up + cognitive load."},
+  {n:"Zig-Zag Follow-Your-Pass Clear",s:"own",lv:"F",tags:["clears-rides","stickwork","conditioning"],d:"Cross-field hash-to-hash passing down the field, follow your pass \u2014 long passing + clearing + conditioning."},
+  {n:"6v4 Off-Ball (no ball-carrier movement)",s:"own",lv:"C",tags:["settled-o","turnovers"],d:"Ball-carrier can't move; forces passing, off-ball cutting, and high-% feeds. Defense works recovery."}
+];
+
+const ENHANCERS=[
+  {t:"Add movement",d:"Follow your pass, switch positions, or cut after passing instead of standing still."},
+  {t:"Add a pattern / cognitive load",d:"Infinity / figure-8 paths, call the receiver's name, or react to a cue (GOAT-drill logic)."},
+  {t:"Add a constraint",d:"2-second touch, off-hand only, no cradle, minimum pass count before a shot."},
+  {t:"Add a read / decision",d:"Put a defender in it, or a \u201Cgo to whoever's open\u201D rule, so it's not pre-scripted."},
+  {t:"Add conditioning",d:"More distance, follow-the-pass, or a clock \u2014 build fitness inside the skill."},
+  {t:"Add competition",d:"Count completions, keep a leaderboard, or make the rep win/lose."}
 ];
 
 // Phase template (priority for inclusion when weeks are short): keep [0], [1], last always.
@@ -418,10 +451,16 @@ function build(){
     const drills=pickDrills(ph,level,exp,problemTags,used);
     h+=`<div class="phase"><div class="ph-top"><div class="ph-name"><b>Phase ${i+1}</b>${ph.name}</div><div class="ph-dates">${windows[i]}</div></div><div class="ph-body">`;
     h+=`<p class="goal"><span class="gl">Goal</span>${ph.goal}</p>`;
-    drills.forEach(d=>{h+=`<div class="drill"><span class="src ${d.s}">${d.s==='jm3'?'JM3':'POW'}</span><div><span class="dn">${d.n}</span> <span class="dd">— ${d.d}</span></div></div>`;});
+    drills.forEach(d=>{h+=`<div class="drill"><span class="src ${d.s}">${d.s==='jm3'?'JM3':d.s==='pow'?'POW':'OURS'}</span><div><span class="dn">${d.n}</span> <span class="dd">— ${d.d}</span></div></div>`;});
     h+=`<div class="exit"><b>Exit criterion</b> — ${ph.exit}</div>`;
     h+=`</div></div>`;
   });
+
+  h+=`<div class="section-h">Drill Enhancement Levers</div>`;
+  h+=`<div class="note" style="margin-bottom:12px">Any basic drill (a POWLAX line drill, a passing warm-up) can be upgraded into a multi-goal rep by stacking these. Add one or two — not all at once.</div>`;
+  h+=`<div class="focus-list">`;
+  ENHANCERS.forEach(e=>{h+=`<div class="focus"><div class="rank">+</div><div><div class="ft">${e.t}</div><div class="fd">${e.d}</div></div></div>`;});
+  h+=`</div>`;
 
   $("planbody").innerHTML=h;
   LASTPLAN=h;
